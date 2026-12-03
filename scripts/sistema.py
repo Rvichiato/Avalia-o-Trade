@@ -33,7 +33,36 @@ def _ler(ativo, tf):
 PARTES_TICKMILL = (("mt5",), ("tv", "export"), ("tv",))
 
 
-def tickmill_15m(ativo, dias=None):
+REMENDOS = {}  # ativo -> [(início, fim, diferença Yahoo − Tickmill)] dos buracos tapados com o Yahoo
+
+
+def _remendar(ativo, df):
+    """Tapa buracos da ponte (mercado aberto, sem candle da Tickmill) com o Yahoo, descontando a
+    diferença mediana entre os dois nos candles em comum logo antes e logo depois de cada buraco."""
+    try:
+        yh = _ler(ativo, "15m")
+    except FileNotFoundError:
+        return df
+    F = CFG.get("fonte", {})
+    rem, info = [df], []
+    for a, b in buracos(df, F.get("buraco_max_horas", 6), ref=yh):
+        perto = df[((df.index >= a - pd.Timedelta(days=2)) & (df.index <= a)) |
+                   ((df.index >= b) & (df.index <= b + pd.Timedelta(days=2)))].index.intersection(yh.index)
+        if len(perto) < 8:
+            continue
+        dif = float((yh.loc[perto, "c"] - df.loc[perto, "c"]).median())
+        meio = yh[(yh.index > a) & (yh.index < b)] - dif
+        if len(meio):
+            rem.append(meio)
+            info.append((a, b, dif))
+    REMENDOS[ativo] = info
+    if not info:
+        return df
+    out = pd.concat(rem).sort_index()
+    return out[~out.index.duplicated(keep="first")]
+
+
+def tickmill_15m(ativo, dias=None, remendar=True):
     partes = []
     for sub in PARTES_TICKMILL:
         p = os.path.join(RAIZ, "dados", *sub, f"{ativo}_15m.csv")
@@ -44,6 +73,8 @@ def tickmill_15m(ativo, dias=None):
     df = pd.concat(partes)
     df.index = df.index.floor("15min")  # a Tickmill às vezes abre os candles em :02/:17/:32/:47
     df = df[~df.index.duplicated(keep="last")].sort_index()
+    if remendar and not os.environ.get("PASTA_DADOS") and CFG.get("fonte", {}).get("tapar_buracos_com_yahoo", True):
+        df = _remendar(ativo, df)
     dias = dias or CFG.get("fonte", {}).get("historico_dias", 240)
     return df[df.index >= df.index[-1] - pd.Timedelta(days=dias)]
 
@@ -80,7 +111,7 @@ def fonte(ativo):
     F = CFG.get("fonte", {})
     if not F.get("usar_tickmill", True) or not os.path.exists(os.path.join(RAIZ, "dados", "tv", f"{ativo}_15m.csv")):
         return "yahoo", None
-    tk = tickmill_15m(ativo)
+    tk = tickmill_15m(ativo, remendar=False)
     ult_tk = tk.index[-1]
     try:
         yh = _ler(ativo, "15m")
@@ -91,15 +122,23 @@ def fonte(ativo):
     if ult_tk < ult_y - tol:
         return "yahoo", f"candles da Tickmill atrasados (último {_brt(ult_tk)}): análise com Yahoo ajustado"
     b = buracos(tk, F.get("buraco_max_horas", 6), ref=yh)
+    tapado = ""
     if b:
+        tickmill_15m(ativo)  # calcula os remendos
+        tap = {(x[0], x[1]) for x in REMENDOS.get(ativo, [])}
+        falta = [x for x in b if x not in tap]
+        if falta or not F.get("tapar_buracos_com_yahoo", True):
+            a0, b0 = (falta or b)[-1]
+            return "yahoo", (f"histórico da Tickmill com buraco de {_brt(a0)} a {_brt(b0)}: análise com Yahoo ajustado "
+                             f"(exportar o 15m do TradingView para tapar)")
         a0, b0 = b[-1]
-        return "yahoo", (f"histórico da Tickmill com buraco de {_brt(a0)} a {_brt(b0)}: análise com Yahoo ajustado "
-                         f"(exportar o 15m do TradingView para tapar)")
+        tapado = (f" · buraco de {_brt(a0)} a {_brt(b0)} tapado com o Yahoo corrigido "
+                  f"(exportar o 15m do TradingView para trocar pela Tickmill)")
     agora = pd.Timestamp.now(tz="UTC")
     atraso = (agora - (ult_tk + pd.Timedelta(minutes=15))).total_seconds() / 60
     fds = agora.weekday() == 5 or (agora.weekday() == 4 and agora.hour >= 22) or (agora.weekday() == 6 and agora.hour < 22)
     aviso = f" · ATENÇÃO: nenhum candle novo há {atraso:.0f} min, conferir a ponte" if (atraso > 45 and not fds) else ""
-    return "tickmill", f"preços da Tickmill via TradingView (último candle {_brt(ult_tk)}){aviso}"
+    return "tickmill", f"preços da Tickmill via TradingView (último candle {_brt(ult_tk)}){tapado}{aviso}"
 
 
 def _limpar_picos(df, k):
