@@ -1,0 +1,461 @@
+{
+ "parametros": {
+  "validade_plano_barras": 16,
+  "barras_reteste": 16,
+  "max_barras_posicao": 48,
+  "deslizamento_pips": 0.2,
+  "intervalo_decisao_min": 60,
+  "duplicata_atr": 0.5,
+  "bootstrap": 3000,
+  "stop_minimo_atr": 0.75,
+  "pivo_seguranca": 2,
+  "max_barras_seguranca": 48
+ },
+ "opcoes": {
+  "filtro_tendencia": true,
+  "estudo": false,
+  "reteste_rompido": false,
+  "origem_perna": false,
+  "linhas_4h": true,
+  "so_linhas": false,
+  "zona_max": false,
+  "saida_seguranca": false,
+  "tori": false,
+  "repique": true
+ },
+ "periodos": {
+  "USDJPY": [
+   "2024-01-01 22:00:00+00:00",
+   "2026-11-16 15:45:00+00:00"
+  ]
+ },
+ "descartes_R_na_entrada": 1026,
+ "funil": {},
+ "descartes_repique": {
+  "R abaixo do mínimo (obstáculo perto)": 994,
+  "stop longe demais da entrada": 32
+ },
+ "sistema": {
+  "geral": {
+   "n": 0
+  },
+  "sem_custos": {
+   "n": 0
+  },
+  "por_ativo": {},
+  "por_direcao": {},
+  "por_origem": {},
+  "por_sessao": {},
+  "a_favor_tendencia_4h": {},
+  "a_favor_tendencia_1h": {},
+  "linha_vs_zona": {},
+  "atravessou_dado_eua": {},
+  "por_saida": {},
+  "por_ano": {}
+ },
+ "direto": {
+  "geral": {
+   "n": 0
+  },
+  "sem_custos": {
+   "n": 0
+  },
+  "por_ativo": {},
+  "por_direcao": {},
+  "por_origem": {},
+  "por_sessao": {},
+  "a_favor_tendencia_4h": {},
+  "a_favor_tendencia_1h": {},
+  "linha_vs_zona": {},
+  "atravessou_dado_eua": {},
+  "por_saida": {},
+  "por_ano": {}
+ },
+ "repique": {
+  "geral": {
+   "n": 749,
+   "acerto": 0.334,
+   "expectativa": -0.112,
+   "ic95": [
+    -0.235,
+    0.005
+   ],
+   "payoff": 1.72,
+   "profit_factor": 0.86,
+   "soma_R": -83.72,
+   "drawdown_R": 82.39,
+   "pior_sequencia": 16,
+   "mediana": -1.157,
+   "media_sem_2_maiores": -0.133
+  },
+  "sem_custos": {
+   "n": 749,
+   "acerto": 0.334,
+   "expectativa": 0.1,
+   "ic95": [
+    -0.024,
+    0.215
+   ],
+   "payoff": 2.3,
+   "profit_factor": 1.15,
+   "soma_R": 74.9,
+   "drawdown_R": 23.69,
+   "pior_sequencia": 16,
+   "mediana": -1.0,
+   "media_sem_2_maiores": 0.078
+  },
+  "por_ativo": {
+   "USDJPY": {
+    "n": 749,
+    "acerto": 0.334,
+    "expectativa": -0.112,
+    "ic95": [
+     -0.235,
+     0.005
+    ],
+    "payoff": 1.72,
+    "profit_factor": 0.86,
+    "soma_R": -83.72,
+    "drawdown_R": 82.39,
+    "pior_sequencia": 16,
+    "mediana": -1.157,
+    "media_sem_2_maiores": -0.133
+   }
+  },
+  "por_direcao": {
+   "compra": {
+    "n": 462,
+    "acerto": 0.327,
+    "expectativa": -0.167,
+    "ic95": [
+     -0.311,
+     -0.022
+    ],
+    "payoff": 1.64,
+    "profit_factor": 0.8,
+    "soma_R": -77.17,
+    "drawdown_R": 75.83,
+    "pior_sequencia": 17,
+    "mediana": -1.177,
+    "media_sem_2_maiores": -0.202
+   },
+   "venda": {
+    "n": 287,
+    "acerto": 0.345,
+    "expectativa": -0.023,
+    "ic95": [
+     -0.207,
+     0.167
+    ],
+    "payoff": 1.84,
+    "profit_factor": 0.97,
+    "soma_R": -6.55,
+    "drawdown_R": 31.6,
+    "pior_sequencia": 15,
+    "mediana": -1.134,
+    "media_sem_2_maiores": -0.055
+   }
+  },
+  "por_origem": {
+   "LTA": {
+    "n": 462,
+    "acerto": 0.327,
+    "expectativa": -0.167,
+    "ic95": [
+     -0.311,
+     -0.022
+    ],
+    "payoff": 1.64,
+    "profit_factor": 0.8,
+    "soma_R": -77.17,
+    "drawdown_R": 75.83,
+    "pior_sequencia": 17,
+    "mediana": -1.177,
+    "media_sem_2_maiores": -0.202
+   },
+   "LTB": {
+    "n": 287,
+    "acerto": 0.345,
+    "expectativa": -0.023,
+    "ic95": [
+     -0.207,
+     0.167
+    ],
+    "payoff": 1.84,
+    "profit_factor": 0.97,
+    "soma_R": -6.55,
+    "drawdown_R": 31.6,
+    "pior_sequencia": 15,
+    "mediana": -1.134,
+    "media_sem_2_maiores": -0.055
+   }
+  },
+  "por_sessao": {
+   "Londres": {
+    "n": 306,
+    "acerto": 0.32,
+    "expectativa": -0.138,
+    "ic95": [
+     -0.319,
+     0.062
+    ],
+    "payoff": 1.77,
+    "profit_factor": 0.83,
+    "soma_R": -42.31,
+    "drawdown_R": 46.08,
+    "pior_sequencia": 13,
+    "mediana": -1.156,
+    "media_sem_2_maiores": -0.183
+   },
+   "Nova York": {
+    "n": 245,
+    "acerto": 0.343,
+    "expectativa": -0.086,
+    "ic95": [
+     -0.29,
+     0.132
+    ],
+    "payoff": 1.71,
+    "profit_factor": 0.89,
+    "soma_R": -20.95,
+    "drawdown_R": 34.42,
+    "pior_sequencia": 14,
+    "mediana": -1.164,
+    "media_sem_2_maiores": -0.136
+   },
+   "sobreposição Londres+NY": {
+    "n": 198,
+    "acerto": 0.343,
+    "expectativa": -0.103,
+    "ic95": [
+     -0.317,
+     0.121
+    ],
+    "payoff": 1.66,
+    "profit_factor": 0.87,
+    "soma_R": -20.46,
+    "drawdown_R": 23.93,
+    "pior_sequencia": 10,
+    "mediana": -1.141,
+    "media_sem_2_maiores": -0.151
+   }
+  },
+  "a_favor_tendencia_4h": {
+   "False": {
+    "n": 193,
+    "acerto": 0.389,
+    "expectativa": 0.063,
+    "ic95": [
+     -0.184,
+     0.311
+    ],
+    "payoff": 1.71,
+    "profit_factor": 1.08,
+    "soma_R": 12.12,
+    "drawdown_R": 14.61,
+    "pior_sequencia": 7,
+    "mediana": -1.148,
+    "media_sem_2_maiores": 0.004
+   },
+   "True": {
+    "n": 556,
+    "acerto": 0.315,
+    "expectativa": -0.172,
+    "ic95": [
+     -0.306,
+     -0.037
+    ],
+    "payoff": 1.73,
+    "profit_factor": 0.79,
+    "soma_R": -95.84,
+    "drawdown_R": 94.51,
+    "pior_sequencia": 16,
+    "mediana": -1.158,
+    "media_sem_2_maiores": -0.197
+   }
+  },
+  "a_favor_tendencia_1h": {
+   "False": {
+    "n": 271,
+    "acerto": 0.395,
+    "expectativa": 0.048,
+    "ic95": [
+     -0.143,
+     0.235
+    ],
+    "payoff": 1.63,
+    "profit_factor": 1.07,
+    "soma_R": 12.99,
+    "drawdown_R": 20.96,
+    "pior_sequencia": 14,
+    "mediana": -1.136,
+    "media_sem_2_maiores": 0.016
+   },
+   "True": {
+    "n": 478,
+    "acerto": 0.299,
+    "expectativa": -0.202,
+    "ic95": [
+     -0.356,
+     -0.044
+    ],
+    "payoff": 1.79,
+    "profit_factor": 0.76,
+    "soma_R": -96.71,
+    "drawdown_R": 96.05,
+    "pior_sequencia": 14,
+    "mediana": -1.163,
+    "media_sem_2_maiores": -0.237
+   }
+  },
+  "linha_vs_zona": {
+   "True": {
+    "n": 749,
+    "acerto": 0.334,
+    "expectativa": -0.112,
+    "ic95": [
+     -0.235,
+     0.005
+    ],
+    "payoff": 1.72,
+    "profit_factor": 0.86,
+    "soma_R": -83.72,
+    "drawdown_R": 82.39,
+    "pior_sequencia": 16,
+    "mediana": -1.157,
+    "media_sem_2_maiores": -0.133
+   }
+  },
+  "atravessou_dado_eua": {
+   "False": {
+    "n": 644,
+    "acerto": 0.318,
+    "expectativa": -0.175,
+    "ic95": [
+     -0.296,
+     -0.043
+    ],
+    "payoff": 1.69,
+    "profit_factor": 0.79,
+    "soma_R": -112.4,
+    "drawdown_R": 111.07,
+    "pior_sequencia": 13,
+    "mediana": -1.161,
+    "media_sem_2_maiores": -0.194
+   },
+   "True": {
+    "n": 105,
+    "acerto": 0.429,
+    "expectativa": 0.273,
+    "ic95": [
+     -0.088,
+     0.633
+    ],
+    "payoff": 1.85,
+    "profit_factor": 1.39,
+    "soma_R": 28.68,
+    "drawdown_R": 9.81,
+    "pior_sequencia": 6,
+    "mediana": -1.121,
+    "media_sem_2_maiores": 0.156
+   }
+  },
+  "por_saida": {
+   "stop": 498,
+   "alvo": 236,
+   "tempo": 15
+  },
+  "por_ano": {
+   "2024": {
+    "n": 243,
+    "acerto": 0.292,
+    "expectativa": -0.202,
+    "ic95": [
+     -0.403,
+     0.015
+    ],
+    "payoff": 1.85,
+    "profit_factor": 0.76,
+    "soma_R": -49.1,
+    "drawdown_R": 51.33,
+    "pior_sequencia": 16,
+    "mediana": -1.149,
+    "media_sem_2_maiores": -0.257
+   },
+   "2025": {
+    "n": 277,
+    "acerto": 0.354,
+    "expectativa": -0.027,
+    "ic95": [
+     -0.22,
+     0.175
+    ],
+    "payoff": 1.76,
+    "profit_factor": 0.96,
+    "soma_R": -7.59,
+    "drawdown_R": 19.31,
+    "pior_sequencia": 13,
+    "mediana": -1.144,
+    "media_sem_2_maiores": -0.073
+   },
+   "2026": {
+    "n": 229,
+    "acerto": 0.354,
+    "expectativa": -0.118,
+    "ic95": [
+     -0.315,
+     0.087
+    ],
+    "payoff": 1.56,
+    "profit_factor": 0.85,
+    "soma_R": -27.03,
+    "drawdown_R": 43.88,
+    "pior_sequencia": 12,
+    "mediana": -1.178,
+    "media_sem_2_maiores": -0.153
+   }
+  },
+  "saida_pela_linha": {
+   "geral": {
+    "n": 749,
+    "acerto": 0.208,
+    "expectativa": -0.214,
+    "ic95": [
+     -0.354,
+     -0.065
+    ],
+    "payoff": 2.63,
+    "profit_factor": 0.69,
+    "soma_R": -160.46,
+    "drawdown_R": 159.19,
+    "pior_sequencia": 21,
+    "mediana": -0.788,
+    "media_sem_2_maiores": -0.264
+   },
+   "por_ativo": {
+    "USDJPY": {
+     "n": 749,
+     "acerto": 0.208,
+     "expectativa": -0.214,
+     "ic95": [
+      -0.354,
+      -0.065
+     ],
+     "payoff": 2.63,
+     "profit_factor": 0.69,
+     "soma_R": -160.46,
+     "drawdown_R": 159.19,
+     "pior_sequencia": 21,
+     "mediana": -0.788,
+     "media_sem_2_maiores": -0.264
+    }
+   },
+   "por_saida": {
+    "linha": 408,
+    "stop": 286,
+    "tempo": 45,
+    "fim de semana": 10
+   }
+  }
+ }
+}

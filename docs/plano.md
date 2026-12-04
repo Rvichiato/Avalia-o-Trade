@@ -51,6 +51,13 @@ Assinado. Fonte principal passa a ser a Tickmill via TradingView (ponte v2 com 4
 - **Decisão:** o ouro continua só como estudo (`operar: false`). O Setup 2 (repique) não está coberto por este teste; só se o Rodrigo pedir.
 - Pastas: `testes/2026-12-04-ouro-conta` (com `comparacao.png`) e `testes/2026-12-04-ouro-estudo`.
 
+## 04/12 · teste do repique na linha (Setup 2) nos quatro ativos
+- Pedido do Rodrigo. Nova opção `--repique` em `teste_historico.py`. Regras do teste: LTA intacta → compra, LTB intacta → venda, a favor da tendência; o preço precisa estar a até 1 ATR do 1H da linha; nas 4h seguintes, um candle de 15m encosta na linha e fecha do lado certo (reação), na sessão; entra na abertura do candle seguinte; stop do outro lado da linha ou do pavio (mínimo operável 0,75 ATR do 15m, máximo 3 ATR); alvo antes do 1º obstáculo (zona, número redondo ou linha oposta), mínimo 1,5R; uma posição por direção. Saída alternativa medida nas mesmas entradas: segurar até a própria linha fechar rompida.
+- **Resultado (com custos):** EURUSD 679 trades −0,18R (faixa −0,30 a −0,05); USDJPY 749 trades −0,11R (−0,23 a +0,01); US500 285 trades −0,18R (−0,32 a −0,03); ouro 220 trades +0,03R (−0,17 a +0,25). Os três ativos juntos: −0,15R em 1.713 trades, negativo nos três anos. A saída pela linha é pior (−0,19R).
+- Antes dos custos, EURUSD e USDJPY ficam levemente positivos (+0,05 e +0,10R): o stop logo atrás da linha é curto (mediana 0,75 ATR) e o custo come ~0,2R por trade. No US500, negativo mesmo sem custos.
+- **Leitura:** o repique, do jeito mecânico, não tem vantagem; o Setup 1 continua sendo o único com resultado positivo (+0,12R). Recomendação ao Rodrigo: tirar o repique das operações reais (fica só como estudo), aguardando a decisão dele. Nada foi mudado nas regras.
+- Pasta: `testes/2026-12-04-repique` (um resumo por ativo e `comparacao.png`).
+
 ## Pendências com data
 - **23/11:** análises de 05h20 e 11h45 religadas (a partir de 24/11), já com os preços da Tickmill; revisão das 18h47 e pesquisa das 09h10 passam a medir com os candles da Tickmill (`sistema.tickmill_15m`).
 - **Hipótese para testar (19/11):** no US500, em 17/11 e 19/11, o alvo antes do primeiro suporte travou a relação abaixo de 1,5R em dias de queda forte (−150 e −260 pts). Testar no histórico da Tickmill, desenvolvendo em 2024–2025 e validando em 2026: com tendência forte no 4H, usar o 2º obstáculo como alvo, ou sair com parte no 1º e deixar o resto andar com stop móvel.

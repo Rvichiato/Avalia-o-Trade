@@ -247,6 +247,101 @@ def simular_tori(ativo, d15, i_ini, L, Sg, a15, ctx):
 TORI = {"risco_max_atr": 2.0}
 
 
+# ---------------------------------------------------------------- Setup 2: repique na linha intacta
+REPIQUE = {"dist_max_atr_1h": 1.0, "risco_max_atr": 3.0}
+DESCARTES_REPIQUE = {}
+
+
+def gerenciar_repique_linha(d15, i0, direcao, stop, ativo, lv, tol):
+    """Saída alternativa do repique (como no manual): segura enquanto a própria linha do repique não
+    fechar rompida; o stop inicial vale dentro do candle."""
+    fim = min(len(d15), i0 + P["max_barras_seguranca"])
+    hs, ls, cs, os_ = d15.h.values, d15.l.values, d15.c.values, d15.o.values
+    compra = direcao == "compra"
+    for i in range(i0, fim):
+        brt = d15.index[i] + pd.Timedelta(hours=C["fuso_exibicao_horas"])
+        if C["ativos"][ativo]["sessao"] == "indice" and brt.hour + brt.minute / 60 >= 17.75:
+            return float(os_[i]), "fechamento 17h45", i
+        if brt.weekday() == 4 and brt.hour >= 18:
+            return float(os_[i]), "fim de semana", i
+        if (compra and ls[i] <= stop) or (not compra and hs[i] >= stop):
+            return stop, "stop", i
+        if (compra and cs[i] < lv(i) - tol) or (not compra and cs[i] > lv(i) + tol):
+            return float(cs[i]), "linha", i
+    i = fim - 1
+    return float(cs[i]), "tempo", i
+
+
+def simular_repique(ativo, d15, i_ini, L, r, a15, ctx):
+    """Setup 2. LTA intacta -> compra; LTB intacta -> venda. Nas próximas 4h o preço precisa encostar na
+    linha (tolerância de 0,1 ATR do 15m) e o candle que encosta fechar do lado certo dela (reação).
+    Entra na abertura do candle seguinte. Stop logo do outro lado da linha (ou do pavio do toque, o que
+    estiver mais longe), com o mínimo operável de sempre. Alvo antes do primeiro obstáculo (zona, número
+    redondo ou linha oposta), exigindo 1,5R. Se algum candle fechar além da linha antes, o setup morre."""
+    A = C["ativos"][ativo]; pip = A["pip"]
+    compra = L["tipo"] == "LTA"
+    direcao = "compra" if compra else "venda"
+    i0 = i_ini - 1
+    lv = lambda i: L["valor_agora"] + L["inclinacao_por_hora"] / 4 * (i - i0)
+    tol = 0.1 * a15
+    buf = max(A["spread_pips"] * pip * 2, 0.1 * a15)
+    buf_alvo = max(buf, 0.8 * a15)
+    lim = min(len(d15) - 1, i_ini + P["validade_plano_barras"])
+    cs, hs, ls, os_ = d15.c.values, d15.h.values, d15.l.values, d15.o.values
+    for i in range(i_ini, lim):
+        v = lv(i)
+        if (compra and cs[i] < v - tol) or (not compra and cs[i] > v + tol):
+            return None  # linha rompida antes do repique: não há setup
+        toca = (ls[i] <= v + tol) if compra else (hs[i] >= v - tol)
+        if not toca:
+            continue
+        reage = (cs[i] > v) if compra else (cs[i] < v)
+        if not reage:
+            continue  # encostou e fechou em cima da linha: espera o próximo candle
+        if not sessao_ok(ativo, d15.index[i]):
+            return None
+        ent = float(os_[i + 1])
+        stop = (min(ls[i], v) - buf) if compra else (max(hs[i], v) + buf)
+        risco = (ent - stop) if compra else (stop - ent)
+        minimo = max(P["stop_minimo_atr"] * a15, 3 * custo_pips(ativo, ent) * pip)
+        if risco < minimo:
+            stop = ent - minimo if compra else ent + minimo
+            risco = minimo
+        if risco > REPIQUE["risco_max_atr"] * a15:
+            return dict(modo="repique", ativo=ativo, descartado="stop longe demais da entrada")
+        # obstáculos à frente: zonas, números redondos e linhas opostas ativas
+        opostas = [l for tf in ("15m", "1h", "4h") for l in r["linhas"].get(tf, [])
+                   if not l["rompida"] and l["tipo"] != L["tipo"]]
+        if compra:
+            obst = [z["de"] for z in r["zonas"]] + list(r["redondos"]) + \
+                   [l["valor_agora"] + l["inclinacao_por_hora"] / 4 * (i + 1 - i0) for l in opostas]
+            cands = sorted(x for x in obst if x - buf_alvo > ent + 0.5 * a15)
+            alvo = cands[0] - buf_alvo if cands else None
+        else:
+            obst = [z["ate"] for z in r["zonas"]] + list(r["redondos"]) + \
+                   [l["valor_agora"] + l["inclinacao_por_hora"] / 4 * (i + 1 - i0) for l in opostas]
+            cands = sorted((x for x in obst if x + buf_alvo < ent - 0.5 * a15), reverse=True)
+            alvo = cands[0] + buf_alvo if cands else None
+        if alvo is None:
+            return dict(modo="repique", ativo=ativo, descartado="sem alvo à frente")
+        rr = abs(alvo - ent) / risco
+        if rr < C["conta"]["rr_minimo"]:
+            return dict(modo="repique", ativo=ativo, descartado="R abaixo do mínimo (obstáculo perto)")
+        if not OPC["estudo"] and not S.dimensionar(ativo, ent, risco / pip)["cabe_na_conta"]:
+            return dict(modo="repique", ativo=ativo, descartado="não cabe na conta")
+        p = dict(direcao=direcao, stop=stop, alvo=alvo, rr=round(rr, 2),
+                 origem=dict(tipo=L["tipo"], tf=L["tf"], toques=L["toques"]))
+        sai, mot, j = gerenciar(d15, i + 1, direcao, ent, stop, alvo, ativo)
+        reg = _registro("repique", ativo, p, d15, i, i + 1, j, ent, sai, mot, ctx, pip)
+        sai2, mot2, j2 = gerenciar_repique_linha(d15, i + 1, direcao, stop, ativo, lv, tol)
+        reg2 = _registro("repique", ativo, p, d15, i, i + 1, j2, ent, sai2, mot2, ctx, pip)
+        reg.update(R_linha=reg2["R"], R_bruto_linha=reg2["R_bruto"], motivo_linha=mot2, barras_linha=reg2["barras"],
+                   t_saida_linha=reg2["t_saida"], risco_atr=round(risco / a15, 2),
+                   idade_linha_h=round((d15.index[i] - pd.Timestamp(L["a_hora"])).total_seconds() / 3600, 1))
+        return reg
+    return None
+
+
 def simular(ativo, d15, i_ini, p, a15, contexto):
     """Simula um plano a partir do candle i_ini (o primeiro depois da decisão)."""
     pip = C["ativos"][ativo]["pip"]
@@ -389,6 +484,37 @@ def rodar(ativo, log=print):
         a15 = r["atr"]["15m"]
         i_ini = len(c15)
         ctx = dict(t=str(t), tendencia=r["tendencia"])
+        if OPC.get("repique"):
+            preco = float(c15.c.iloc[-1])
+            for tf in ("15m", "1h", "4h"):
+                for L in r["linhas"].get(tf, []):
+                    if L["rompida"]:
+                        continue
+                    compra = L["tipo"] == "LTA"
+                    # o preço tem de estar do lado certo da linha e perto dela
+                    if (compra and preco <= L["valor_agora"]) or (not compra and preco >= L["valor_agora"]):
+                        continue
+                    if abs(preco - L["valor_agora"]) > REPIQUE["dist_max_atr_1h"] * r["atr"]["1h"]:
+                        continue
+                    dire = "compra" if compra else "venda"
+                    if OPC["filtro_tendencia"] and not a_favor_da_tendencia(dict(direcao=dire), r["tendencia"]):
+                        continue
+                    ativos_recentes = [x for x in ativos_recentes if (t - x[0]) < pd.Timedelta(hours=8)]
+                    if any(x[1] == dire and abs(x[2] - L["valor_agora"]) < P["duplicata_atr"] * a15 for x in ativos_recentes):
+                        continue
+                    reg = simular_repique(ativo, d15, i_ini, L, r, a15, ctx)
+                    if reg is None:
+                        continue
+                    ativos_recentes.append((t, dire, L["valor_agora"]))
+                    if "descartado" in reg:
+                        descartes += 1
+                        DESCARTES_REPIQUE[reg["descartado"]] = DESCARTES_REPIQUE.get(reg["descartado"], 0) + 1
+                        continue
+                    if reg["t_entrada"] <= fim_pos.get(dire, ""):
+                        continue  # uma posição por direção de cada vez
+                    fim_pos[dire] = max(reg["t_saida"], reg["t_saida_linha"])
+                    trades.append(reg)
+            continue
         if OPC.get("tori"):
             preco = float(c15.c.iloc[-1])
             ativas = [l for tf in ("15m", "1h", "4h") for l in r["linhas"].get(tf, []) if not l["rompida"]]
@@ -485,7 +611,10 @@ def relatorio(df, funis, descartes, periodos, pasta):
     res = {"parametros": P, "opcoes": OPC, "periodos": periodos, "descartes_R_na_entrada": descartes}
     f = pd.DataFrame(funis)
     res["funil"] = {k: int(f[k].sum()) for k in f.columns} if len(f) else {}
-    for modo in ("sistema", "direto"):
+    modos = ("sistema", "direto") + tuple(m for m in (df.modo.unique() if len(df) else []) if m not in ("sistema", "direto"))
+    if DESCARTES_REPIQUE:
+        res["descartes_repique"] = DESCARTES_REPIQUE
+    for modo in modos:
         d = df[df.modo == modo] if len(df) else df
         res[modo] = dict(
             geral=metricas(d.R.values) if len(d) else dict(n=0),
@@ -499,7 +628,13 @@ def relatorio(df, funis, descartes, periodos, pasta):
             linha_vs_zona=grupos(d, "origem_linha") if len(d) and "origem_linha" in d else {},
             atravessou_dado_eua=grupos(d, "atravessou_dado_eua") if len(d) and "atravessou_dado_eua" in d else {},
             por_saida=d.motivo.value_counts().to_dict() if len(d) else {},
+            por_ano=grupos(d.assign(ano=pd.to_datetime(d.t_entrada).dt.year), "ano") if len(d) else {},
         )
+        if len(d) and "R_linha" in d and d.R_linha.notna().any():
+            dl = d[d.R_linha.notna()]
+            res[modo]["saida_pela_linha"] = dict(geral=metricas(dl.R_linha.values), por_ativo={
+                str(k): metricas(g.R_linha.values) for k, g in dl.groupby("ativo")},
+                por_saida=dl.motivo_linha.value_counts().to_dict())
     json.dump(res, open(os.path.join(pasta, "resumo.json"), "w"), indent=1, ensure_ascii=False, default=str)
     _grafico(df, pasta)
     return res
@@ -511,9 +646,10 @@ def _grafico(df, pasta):
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(11, 5), facecolor="#131722")
     ax.set_facecolor("#131722")
-    cores = {"sistema": "#4c9bff", "direto": "#ffa03c"}
-    rotulo = {"sistema": "rompimento + reteste + confirmação", "direto": "entrada direta no rompimento"}
-    for modo in ("sistema", "direto"):
+    cores = {"sistema": "#4c9bff", "direto": "#ffa03c", "repique": "#4c9bff", "tori": "#4c9bff"}
+    rotulo = {"sistema": "rompimento + reteste + confirmação", "direto": "entrada direta no rompimento",
+              "repique": "repique na linha (alvo fixo)", "tori": "manual Tori"}
+    for modo in (df.modo.unique() if len(df) else []):
         d = df[df.modo == modo].sort_values("t_entrada") if len(df) else df
         if len(d):
             ax.plot(range(1, len(d) + 1), d.R.cumsum().values, color=cores[modo], linewidth=2,
@@ -542,6 +678,7 @@ def main():
     ap.add_argument("--linhas-4h", action="store_true", help="3 linhas por tempo gráfico e linhas do 4H também viram gatilho")
     ap.add_argument("--so-linhas", action="store_true", help="só LTA/LTB viram gatilho; zonas ficam só como alvo/obstáculo")
     ap.add_argument("--zona-max", action="store_true", help="zona horizontal com no máximo 1 ATR do 1h de largura")
+    ap.add_argument("--repique", action="store_true", help="Setup 2: repique na linha intacta (LTA compra, LTB venda)")
     ap.add_argument("--tori", action="store_true", help="manual Tori A+: linha de ação rompe com a linha de segurança já formada")
     ap.add_argument("--risco-max-atr", type=float, default=2.0, help="manual Tori: stop até quantos ATR do 15m (risco baixo)")
     ap.add_argument("--saida-seguranca", action="store_true", help="sai pela linha de segurança em vez do alvo fixo (mesmas entradas)")
@@ -550,7 +687,7 @@ def main():
     a = ap.parse_args()
     OPC["filtro_tendencia"], OPC["estudo"], OPC["reteste_rompido"] = a.filtro_tendencia, a.estudo, a.reteste_rompido
     OPC.update(origem_perna=a.origem_perna, linhas_4h=a.linhas_4h, so_linhas=a.so_linhas, zona_max=a.zona_max,
-               saida_seguranca=a.saida_seguranca, tori=a.tori)
+               saida_seguranca=a.saida_seguranca, tori=a.tori, repique=a.repique)
     TORI["risco_max_atr"] = a.risco_max_atr
     if a.tori and not a.max_barras:
         P["max_barras_seguranca"] = 192
@@ -575,7 +712,7 @@ def main():
     df = pd.DataFrame(todos)
     df.to_csv(os.path.join(a.saida, "trades.csv"), index=False)
     res = relatorio(df, funis, desc, per, a.saida)
-    print(json.dumps({m: res[m]["geral"] for m in ("sistema", "direto")}, indent=1, ensure_ascii=False))
+    print(json.dumps({m: res[m]["geral"] for m in res if isinstance(res[m], dict) and "geral" in res[m]}, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":
