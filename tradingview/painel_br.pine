@@ -12,7 +12,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 indicator("Painel B&R", overlay = true)
 
-risco    = input.float(2.0, "Risco por operação (US$)", minval = 0.1, step = 0.5)
+risco    = input.float(20.0, "Risco por operação (US$)", minval = 0.1, step = 0.5)
 sombra   = input.bool(true, "Sombrear 10h–11h (sem entrada em dia de dado dos EUA)")
 valorMan = input.float(0.0, "Valor de 1,0 de preço por lote em US$ (0 = automático)", minval = 0.0)
 tamanho  = input.string("Pequeno", "Tamanho do quadro", options = ["Pequeno", "Normal"])

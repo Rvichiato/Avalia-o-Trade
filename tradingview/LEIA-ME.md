@@ -78,7 +78,7 @@ Opcional: alerta "Qualquer chamada da função alert()" avisa quando a direção
 ### B&R Nível e B&R Linha (um por gatilho do plano do dia)
 - **Nível:** adicionar ao gráfico de 15m → clicar no preço do nível.
 - **Linha (LTA/LTB):** adicionar → clicar no 1º apoio e depois no 2º apoio.
-- Nas configurações: direção (automática pela tendência, ou fixa), **alvo** do plano (para o alerta dizer quantos R dá) e risco (US$ 2).
+- Nas configurações: direção (automática pela tendência, ou fixa), **alvo** do plano (para o alerta dizer quantos R dá) e risco (US$ 20 desde 03/12, com a conta de US$ 1.000).
 - **Nível já rompido** (o preço já passou pelo nível e o plano é esperar a volta, como o EURUSD em 1,0950 no dia 23/11):
   marque **"Já foi rompido: esperar só a volta"**, clique na borda da zona que o preço vai tocar primeiro e,
   se quiser, ponha em **"Outro lado da zona"** o preço que cancela o plano. A espera começa quando você coloca

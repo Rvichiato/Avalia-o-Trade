@@ -24,7 +24,7 @@ nomeGatilho = tipoLinha + " (hoje em " + str.tostring(nivel, format.mintick) + "
 
 dirIn    = input.string("Automática (tendência do modelo)", "Direção", options = ["Automática (tendência do modelo)", "Venda", "Compra"])
 alvoIn   = input.price(0.0, "Alvo (opcional, 0 = sem alvo)")
-risco    = input.float(2.0, "Risco por operação (US$)", minval = 0.1, step = 0.5)
+risco    = input.float(20.0, "Risco por operação (US$)", minval = 0.1, step = 0.5)
 rrMin    = input.float(1.5, "Relação mínima alvo/risco", minval = 0.5, step = 0.1)
 validade = input.int(16, "Candles para o reteste aparecer", minval = 2)
 jaRompido = input.bool(false, "Já foi rompido: esperar só a volta (reteste)", group = "Nível já rompido")

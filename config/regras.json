@@ -1,6 +1,6 @@
 {
   "conta": {
-    "capital_usd": 100,
+    "capital_usd": 1000,
     "risco_pct": 2,
     "perda_diaria_pct": 4,
     "comissao_usd_por_lote_ida_volta": 7.0,

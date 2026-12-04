@@ -40,6 +40,10 @@ Assinado. Fonte principal passa a ser a Tickmill via TradingView (ponte v2 com 4
 - **Próximos testes possíveis, se o Rodrigo quiser:** corte por custo (stop grande o bastante para o custo pesar pouco), repique na linha (Setup 2, nunca testado), mesmo sistema no ouro.
 - **Rotina a partir de 27/11:** mapa da semana no domingo 20h, atualização terça e quinta 09h, vigias às 05h20 e 11h45 que só avisam com plano válido, revisão às 18h47.
 
+## 03/12 · conta passa para US$ 1.000
+- A pedido do Rodrigo, a conta de referência passou de US$ 100 para **US$ 1.000** em todos os lugares: config/regras.json (capital_usd), Mesa (config/settings), indicadores do TradingView (risco padrão de US$ 20 no Painel, B&R Nível e B&R Linha), tarefas agendadas e manual. O risco continua em **2% por operação (US$ 20)** e o limite diário em −4% (US$ 40).
+- Efeito prático: o stop deixa de ser travado em ~20 pips; o lote passa a ser calculado pelo risco (ex.: EURUSD com stop de 20 pips = 0,10 lote). Os resultados em R não mudam; os testes históricos continuam válidos.
+
 ## Pendências com data
 - **23/11:** análises de 05h20 e 11h45 religadas (a partir de 24/11), já com os preços da Tickmill; revisão das 18h47 e pesquisa das 09h10 passam a medir com os candles da Tickmill (`sistema.tickmill_15m`).
 - **Hipótese para testar (19/11):** no US500, em 17/11 e 19/11, o alvo antes do primeiro suporte travou a relação abaixo de 1,5R em dias de queda forte (−150 e −260 pts). Testar no histórico da Tickmill, desenvolvendo em 2024–2025 e validando em 2026: com tendência forte no 4H, usar o 2º obstáculo como alvo, ou sair com parte no 1º e deixar o resto andar com stop móvel.
