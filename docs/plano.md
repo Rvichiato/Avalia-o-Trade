@@ -44,6 +44,13 @@ Assinado. Fonte principal passa a ser a Tickmill via TradingView (ponte v2 com 4
 - A pedido do Rodrigo, a conta de referência passou de US$ 100 para **US$ 1.000** em todos os lugares: config/regras.json (capital_usd), Mesa (config/settings), indicadores do TradingView (risco padrão de US$ 20 no Painel, B&R Nível e B&R Linha), tarefas agendadas e manual. O risco continua em **2% por operação (US$ 20)** e o limite diário em −4% (US$ 40).
 - Efeito prático: o stop deixa de ser travado em ~20 pips; o lote passa a ser calculado pelo risco (ex.: EURUSD com stop de 20 pips = 0,10 lote). Os resultados em R não mudam; os testes históricos continuam válidos.
 
+## 04/12 · teste do sistema no ouro (XAUUSD)
+- Pedido do Rodrigo: testar o ouro nas regras em vigor (filtro de tendência + linhas do 4H como gatilho) e incluir se der resultado. Dados: candles de 15m da Tickmill de 01/01 a 04/12/2026 (exportação do TradingView + ponte), 1h montado a partir do 15m. Só há 11 meses de ouro da Tickmill.
+- **Conta real (US$ 1.000, US$ 20 por trade):** sistema = 8 trades, −0,35R por trade (faixa −1,02 a +0,62); entrada direta no rompimento = 63 trades, −0,27R (faixa −0,55 a +0,02). Com `--estudo` (sem limite de conta): 10 trades a −0,48R e 81 trades a −0,18R.
+- No mesmo ano, os outros três ativos fizeram +0,40R por trade no sistema (49 trades). Os custos pesam pouco no ouro (−0,02R): o problema é o padrão, não o custo. 6 dos 8 trades do sistema bateram no stop; os rompimentos no ouro voltam com frequência.
+- **Decisão:** o ouro continua só como estudo (`operar: false`). O Setup 2 (repique) não está coberto por este teste; só se o Rodrigo pedir.
+- Pastas: `testes/2026-12-04-ouro-conta` (com `comparacao.png`) e `testes/2026-12-04-ouro-estudo`.
+
 ## Pendências com data
 - **23/11:** análises de 05h20 e 11h45 religadas (a partir de 24/11), já com os preços da Tickmill; revisão das 18h47 e pesquisa das 09h10 passam a medir com os candles da Tickmill (`sistema.tickmill_15m`).
 - **Hipótese para testar (19/11):** no US500, em 17/11 e 19/11, o alvo antes do primeiro suporte travou a relação abaixo de 1,5R em dias de queda forte (−150 e −260 pts). Testar no histórico da Tickmill, desenvolvendo em 2024–2025 e validando em 2026: com tendência forte no 4H, usar o 2º obstáculo como alvo, ou sair com parte no 1º e deixar o resto andar com stop móvel.
