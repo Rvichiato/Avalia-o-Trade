@@ -1,34 +1,34 @@
 {
- "enviado_utc": "2026-12-09T08:20:02Z",
- "recebido_utc": "2026-12-09T08:20:08.564Z",
+ "enviado_utc": "2026-12-09T08:21:02Z",
+ "recebido_utc": "2026-12-09T08:21:05.299Z",
  "ativos": {
   "EURUSD": {
    "candle_abertura_utc": "2026-12-09T08:15:00Z",
    "abertura": 1.0862,
    "maxima": 1.08634,
    "minima": 1.08597,
-   "preco": 1.08601
+   "preco": 1.08606
   },
   "USDJPY": {
    "candle_abertura_utc": "2026-12-09T08:15:00Z",
    "abertura": 161.139,
    "maxima": 161.187,
    "minima": 161.128,
-   "preco": 161.176
+   "preco": 161.169
   },
   "US500": {
    "candle_abertura_utc": "2026-12-09T08:15:00Z",
    "abertura": 7216.9,
    "maxima": 7219.46,
-   "minima": 7215.81,
-   "preco": 7217.51
+   "minima": 7215.63,
+   "preco": 7215.89
   },
   "XAUUSD": {
    "candle_abertura_utc": "2026-12-09T08:15:00Z",
    "abertura": 3762.71,
    "maxima": 3765.67,
    "minima": 3762.47,
-   "preco": 3765.54
+   "preco": 3763.71
   }
  }
 }
